@@ -15,7 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { approveMarkdown, MarkdownApprovalError, type StoreRole } from "./features/markdown/approval";
-import { calculateMarkdown } from "./features/markdown/calculateMarkdown";
+import { buildMarkdownProposals, type MarkdownProposalRow } from "./features/markdown/proposals";
 import { initialOrders } from "./features/ordering/orders";
 import { initialProducts } from "./features/inventory/products";
 import { isMarkdownCategory, type Product } from "./features/inventory/types";
@@ -40,17 +40,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [approved, setApproved] = useState<string[]>([]);
 
-  const markdownRows = useMemo(
-    () =>
-      products
-        .filter((product) => isMarkdownCategory(product.category))
-        .map((product) => ({ product, proposal: calculateMarkdown(product) }))
-        .filter(
-          (row): row is { product: Product; proposal: NonNullable<ReturnType<typeof calculateMarkdown>> } =>
-            row.proposal !== null,
-        ),
-    [products],
-  );
+  const markdownRows = useMemo(() => buildMarkdownProposals(products), [products]);
 
   const visibleProducts = products.filter((product) => {
     const matchesText = product.name.includes(search) || product.id.toLowerCase().includes(search.toLowerCase());
@@ -280,7 +270,7 @@ function OrderingPage({ orders, onAdd }: { orders: typeof initialOrders; onAdd: 
   );
 }
 
-function MarkdownPage({ rows, approved, onApprove, role }: { rows: { product: Product; proposal: NonNullable<ReturnType<typeof calculateMarkdown>> }[]; approved: string[]; onApprove: (product: Product) => void; role: StoreRole }) {
+function MarkdownPage({ rows, approved, onApprove, role }: { rows: MarkdownProposalRow[]; approved: string[]; onApprove: (product: Product) => void; role: StoreRole }) {
   const pendingCount = rows.filter(({ product }) => !approved.includes(product.id)).length;
   return (
     <PageHeader title="値引き提案" subtitle="期限が近い生鮮品の値引き提案を確認します">

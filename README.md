@@ -26,4 +26,4 @@ npm run build
 
 ## 値引き提案のルール
 
-仕様は [`docs/specs/markdown-proposal.md`](docs/specs/markdown-proposal.md) を参照してください。受け入れ条件の計算と承認権限は `tests/markdown.test.ts` で確認できます。
+仕様は [`docs/specs/markdown-proposal.md`](docs/specs/markdown-proposal.md) を参照してください。受け入れ条件の計算と承認権限は `tests/markdown.test.ts` および `tests/proposal-integration.test.ts` で、開始画面は `tests/app.test.ts` で確認できます。
