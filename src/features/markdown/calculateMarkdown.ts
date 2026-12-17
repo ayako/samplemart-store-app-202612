@@ -1,3 +1,5 @@
+import { calculateDiscountedPrice, validatePriceInYen } from "../../lib/price";
+
 export interface MarkdownInput {
   priceInYen: number;
   daysUntilExpiration: number;
@@ -14,8 +16,16 @@ export function calculateMarkdown({
   daysUntilExpiration,
   stockQuantity,
 }: MarkdownInput): MarkdownProposal | null {
+  validatePriceInYen(priceInYen);
+  if (!Number.isSafeInteger(daysUntilExpiration) || daysUntilExpiration < 0) {
+    throw new RangeError("期限までの日数は0以上の整数で指定してください。");
+  }
+  if (!Number.isSafeInteger(stockQuantity) || stockQuantity < 0) {
+    throw new RangeError("在庫数は0以上の整数で指定してください。");
+  }
+
   const baseDiscount =
-    daysUntilExpiration <= 1 ? 15 : null;
+    daysUntilExpiration === 0 ? 50 : daysUntilExpiration === 1 ? 15 : null;
   if (baseDiscount === null) {
     return null;
   }
@@ -24,6 +34,6 @@ export function calculateMarkdown({
 
   return {
     discountPercent,
-    discountedPriceInYen: Math.round(priceInYen * (1 - discountPercent / 100)),
+    discountedPriceInYen: calculateDiscountedPrice(priceInYen, discountPercent),
   };
 }
