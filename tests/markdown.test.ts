@@ -28,9 +28,18 @@ describe("calculateMarkdown", () => {
     expect(calculateMarkdown({ priceInYen: 100, daysUntilExpiration: 2, stockQuantity: 20 })).toBeNull();
   });
 
-  it("不正な価格・在庫数は拒否する", () => {
+  it("不正な価格・期限までの日数・在庫数は拒否する", () => {
     expect(() => calculateMarkdown({ priceInYen: -1, daysUntilExpiration: 0, stockQuantity: 1 })).toThrow(RangeError);
+    expect(() => calculateMarkdown({ priceInYen: 100.5, daysUntilExpiration: 0, stockQuantity: 1 })).toThrow(RangeError);
+    expect(() => calculateMarkdown({ priceInYen: 100, daysUntilExpiration: -1, stockQuantity: 1 })).toThrow(RangeError);
+    expect(() => calculateMarkdown({ priceInYen: 100, daysUntilExpiration: 0.5, stockQuantity: 1 })).toThrow(RangeError);
     expect(() => calculateMarkdown({ priceInYen: 100, daysUntilExpiration: 0, stockQuantity: -1 })).toThrow(RangeError);
+    expect(() => calculateMarkdown({ priceInYen: 100, daysUntilExpiration: 0, stockQuantity: 1.5 })).toThrow(RangeError);
+  });
+
+  it("提案対象外の日数でも入力値を検証する", () => {
+    expect(() => calculateMarkdown({ priceInYen: -1, daysUntilExpiration: 2, stockQuantity: 1 })).toThrow(RangeError);
+    expect(() => calculateMarkdown({ priceInYen: 100, daysUntilExpiration: 2, stockQuantity: -1 })).toThrow(RangeError);
   });
 });
 
