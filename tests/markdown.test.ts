@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { approveMarkdown, MarkdownApprovalError } from "../src/features/markdown/approval";
 import { calculateMarkdown } from "../src/features/markdown/calculateMarkdown";
+import { calculateDiscountedPrice } from "../src/lib/price";
 
 describe("calculateMarkdown", () => {
   it("AC-1: 当日期限は50%引きで税込199円を提案する", () => {
@@ -43,6 +44,14 @@ describe("calculateMarkdown", () => {
   it("不正な価格・在庫数は拒否する", () => {
     expect(() => calculateMarkdown({ category: "青果", priceInYen: -1, daysUntilExpiration: 0, stockQuantity: 1 })).toThrow(RangeError);
     expect(() => calculateMarkdown({ category: "青果", priceInYen: 100, daysUntilExpiration: 0, stockQuantity: -1 })).toThrow(RangeError);
+  });
+});
+
+describe("calculateDiscountedPrice", () => {
+  it("大きな金額の25%引きでも正確に1円未満を切り捨てる", () => {
+    expect(calculateDiscountedPrice(9_007_199_254_740_989, 25)).toBe(
+      6_755_399_441_055_741,
+    );
   });
 });
 
