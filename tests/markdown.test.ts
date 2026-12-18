@@ -53,6 +53,10 @@ describe("calculateDiscountedPrice", () => {
       6_755_399_441_055_741,
     );
   });
+
+  it("小数の値引き率も1円未満を正確に切り捨てる", () => {
+    expect(calculateDiscountedPrice(101, 12.5)).toBe(88);
+  });
 });
 
 describe("approveMarkdown", () => {
