@@ -1,6 +1,8 @@
 import { calculateDiscountedPrice } from "../../lib/price";
+import { isMarkdownCategory, type ProductCategory } from "../inventory/types";
 
 export interface MarkdownInput {
+  category: ProductCategory;
   priceInYen: number;
   daysUntilExpiration: number;
   stockQuantity: number;
@@ -12,6 +14,7 @@ export interface MarkdownProposal {
 }
 
 export function calculateMarkdown({
+  category,
   priceInYen,
   daysUntilExpiration,
   stockQuantity,
@@ -21,6 +24,9 @@ export function calculateMarkdown({
   }
   if (!Number.isSafeInteger(stockQuantity) || stockQuantity < 0) {
     throw new RangeError("在庫数は0以上の整数で指定してください。");
+  }
+  if (!isMarkdownCategory(category)) {
+    return null;
   }
 
   const baseDiscount =
